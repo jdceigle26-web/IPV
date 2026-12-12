@@ -262,6 +262,11 @@ function vdet(e,i){var r=D[e][i];if(!r)return pt("Detalle")+'<div class="empty">
  f=function(x){var v=x[2]=="ro"?dv[x[0]]:r[x[0]];if(x[2]=="foto"||v==null||v==="")return"";if(x[2]=="date")v=fd(v);if(x[2]=="money")v=money(+v);return'<div class="kv"><span>'+x[1]+'</span><b>'+E(v)+'</b></div>'},
  b=(ok(sc,"edit")?'<button class="btn" style="display:inline-block" onclick="go(\'f-'+e+'-'+i+'\')">Editar</button> ':"")+(ok(sc,"del")?'<button class="link" onclick="del(\''+e+'\','+i+');go(\''+BK[e]+'\')">Eliminar</button>':"");
  return pt("Detalle")+'<div class="det"><h2>'+E(r.nombre||r.desc||F[e][0])+'</h2>'+F[e][1].map(f).join("")+(b?'<div class="a"><span>'+b+'</span></div>':"")+'</div>'}
+function lg(){var e=document.getElementById("lg");if(!e){e=document.createElement("div");e.id="lg";e.setAttribute("style","position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;background:#071629;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center");document.body.appendChild(e)}
+ if(!(S.ld||(!S.cur&&!S.adm))){e.style.display="none";return}
+ var lo='<img src="'+LOGO+'" alt="" style="width:96px;height:96px;border-radius:18px;background:#fff">',h1='<h1 style="margin:0;font-size:26px;font-weight:600">',b='class="btn" style="display:inline-block;font-size:17px;padding:14px 28px"';
+ e.style.display="flex";
+ e.innerHTML=S.ld?lo+'<div>Cargando…</div>':!S.id?lo+h1+'Consolidación</h1><div style="opacity:.8">Inicia sesión con tu cuenta de Google para continuar</div><button '+b+' onclick="login()">Entrar con Google</button>':lo+h1+'Sin acceso</h1><div style="opacity:.8;max-width:320px">'+E(S.em||"Tu cuenta")+' todavía no está autorizada. Solicita acceso y un administrador te lo dará.</div><button '+b+' onclick="reqAcc()">Solicitar acceso</button><button class="link" style="color:#fff;font-size:16px" onclick="logout()">Usar otra cuenta</button>'}
 function syncM(o,oc){var a=String(o.correo||"").toLowerCase().trim(),b=String(oc||"").toLowerCase().trim(),p=[];if(b&&b!=a)p.push(DB.doc("members/"+b).delete());if(a)p.push(DB.doc("members/"+a).set({rol:o.rol||"User",usuarios:o.usuarios||"No"}));return Promise.all(p)}
 function IMG(v){v=String(v||"");return v.indexOf("data:image/")==0?v:"/_blob/"+encodeURIComponent(v)}
 function noacc(){if(!S.id)return'<div class="empty"><b>Consolidación</b><br>Inicia sesión para continuar.<br><br><button class="btn" style="display:inline-block" onclick="login()">Entrar con Google</button></div>';return'<div class="empty"><b>Sin acceso</b><br>'+E(S.em||S.nm||"Tu cuenta")+' no está en la lista de usuarios.<br><br><button class="btn" style="display:inline-block" onclick="reqAcc()">Solicitar acceso</button><br><br><button class="link" onclick="logout()">Usar otra cuenta</button></div>'}
@@ -273,17 +278,17 @@ function paint(){var h=S.h,m=h.match(/^f-(\w+)-(\w+)$/),v=h.match(/^v-(ini|fono|
  else if(!S.cur&&!S.adm)x=noacc();
  else x=v?vw(v[1],+v[2],nd):m?(!gate(m[1],m[2])?nd:pt(F[m[1]][0])+form(m[1],m[2])):can(h)?R[h]():'<div class="empty">No tienes permiso para ver esta sección. Pídele acceso a un administrador.</div>';
  $("#mn").innerHTML=x}
-function nav(){$("#nv").innerHTML=V.map(function(v){return!v?'<hr>':can(v[0])?'<button class="'+(v[0]==S.h?"on":"")+'" onclick="go(\''+v[0]+'\')"><span class="ic">'+IC(v[0])+'</span>'+v[1]+'</button>':""}).join("");
+function nav(){$("#nv").innerHTML=V.map(function(v){return!v?'<hr>':can(v[0])?'<button class="'+(v[0]==S.h?"on":"")+'" onclick="go(\''+v[0]+'\')"><span class="ic">'+IC(v[0])+'</span>'+v[1]+'</button>':""}).join("")+'<hr><button onclick="logout()"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>Cerrar sesión</button>';
 }
 function isForm(){return/^f-/.test(S.h)||["ingretiro","transaccion","filtro","comentarios"].indexOf(S.h)>-1}
-function refresh(){if(isForm())return;nav();paint()}
+function refresh(){lg();if(isForm())return;nav();paint()}
 function draw(){var h=(location.hash||"#inicio").slice(1);if(h=="f-ora-n")h="oradores";if(!/^[fv]-\w+-\w+$/.test(h)&&!R[h])h="inicio";S.h=h;if(["ingreso","fono","charlas"].indexOf(h)>-1)S.last=h;S.q="";nav();hd();paint();$("#mn").scrollTop=0}
-function recompute(){var em=(S.em||"").toLowerCase(),u=D.us.filter(function(x){return x.uid&&x.uid==S.id||em&&(x.correo||"").toLowerCase()==em})[0];S.cur=S.adm?U(u?u.nombre:S.nm||em||"Admin",em,"Admin",[]):(u||null)}
+function recompute(){var em=(S.em||"").toLowerCase(),u=D.us.filter(function(x){return em&&String(x.correo||"").toLowerCase().trim()==em})[0];S.cur=S.adm?U(u?u.nombre:S.nm||em||"Admin",em,"Admin",[]):(u||null)}
 function snap(e){DB.collection(e).onSnapshot(function(s){D[e]=s.docs.map(function(d){return Object.assign({},d.data(),{_id:d.id})}).sort(function(a,b){return(a._ord||0)-(b._ord||0)});if(e=="us"){S.ld=0;recompute()}refresh()},function(){toast("Sin permiso para leer "+e)})}
 window.addEventListener("hashchange",draw);draw();
 var ADMINS=["jdce.igle26@gmail.com"],AU=null;
 function login(){var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});AU.signInWithPopup(p).catch(function(e){if(e&&(e.code=="auth/popup-blocked"||e.code=="auth/operation-not-supported-in-this-environment"))AU.signInWithRedirect(p);else if(!e||e.code!="auth/popup-closed-by-user")toast("No se pudo iniciar sesión ("+((e&&e.code)||"error")+")")})}
-function logout(){AU.signOut().then(function(){location.reload()})}
+function logout(){if(!AU)return;AU.signOut().then(function(){location.reload()})}
 (function(){
 if(!window.firebase)return;
 firebase.initializeApp({"apiKey": "AIzaSyCu84CmpjvJyb_iBYqmorBdQI8zzs_sBdo", "authDomain": "consolidacion-f8da5.firebaseapp.com", "projectId": "consolidacion-f8da5", "storageBucket": "consolidacion-f8da5.firebasestorage.app", "messagingSenderId": "1062140000631", "appId": "1:1062140000631:web:4bb56b4bd09c47d3c80972"});
