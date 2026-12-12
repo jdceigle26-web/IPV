@@ -232,7 +232,7 @@ filtro:function(){return pt("Filtro por Año")+form("flt",0,S.last||"ingreso")},
 saber:function(){return pt("Saber sobre")+'<div class="txt">Consolidación reúne los registros de nuevos ingresos, fonovisitas, charlas, oradores, retiro y tesorería. Cada persona ve solo las secciones que tiene permitidas.</div>'},
 comentarios:function(){return pt("Comentarios")+form("com","n","inicio")}};
 function hd(){var f=/^[fv]-/.test(S.h),v=V.filter(function(x){return x&&x[0]==S.h})[0];
- $("#hd").innerHTML=(f?'<button class="ib" onclick="history.back()" aria-label="Volver">←</button>':'<button class="ib mb" onclick="menu(1)" aria-label="Menú">☰</button>')+'<img class="logo" src="'+LOGO+'" alt="Palabra de Vida"><b class="ttl">Consolidación</b>'+(f?'<span style="flex:1"></span>':'<input id="sq" placeholder="Buscar '+(v?v[1]:"")+'" oninput="S.q=this.value.toLowerCase();paint()" value="'+E(S.q)+'">')+'<button class="ib" onclick="toast(\'Sincronizado\')" aria-label="Sincronizar">⟳</button>'}
+ $("#hd").innerHTML=(f?'<button class="ib" onclick="history.back()" aria-label="Volver">←</button>':'<button class="ib mb" onclick="menu(1)" aria-label="Menú">☰</button>')+'<img class="logo" src="'+LOGO+'" alt="Palabra de Vida"><b class="ttl">IPV</b>'+(f?'<span style="flex:1"></span>':'<input id="sq" placeholder="Buscar '+(v?v[1]:"")+'" oninput="S.q=this.value.toLowerCase();paint()" value="'+E(S.q)+'">')+'<button class="ib" onclick="toast(\'Sincronizado\')" aria-label="Sincronizar">⟳</button>'}
 var TP={"Anuncio":"#c99700","Aviso":"#ef7d00","Aviso importante":"var(--crim)","Reunión":"var(--teal)"};
 function adm(){return me().rol=="Admin"}
 function lido(r){return D.lec.some(function(l){return l.ref==r.titulo&&l.nombre==me().nombre})}
